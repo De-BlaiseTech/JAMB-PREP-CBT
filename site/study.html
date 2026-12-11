@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><link rel="stylesheet" href="css/main.css">
+<link rel="manifest" href="manifest.json"><title>Study Centre | JAMB Prep CBT</title>
+</head>
+<body>
+<header class="app-header"><div class="brand">🎓 <span>JAMB PREP CBT</span></div><div class="header-actions"><a class="btn ghost" href="dashboard.html">Dashboard</a><button id="studyLogout" class="btn ghost" type="button">Sign Out</button></div></header>
+<main class="container study-page study-centre-shell">
+<section class="study-home-view" id="studyHomeView">
+  <section class="dashboard-welcome study-welcome"><div><span class="eyebrow">YOUR PERSONAL LEARNING SPACE</span><h1>Study Centre</h1><p class="muted">Choose a study service to get started. Each service opens on its own focused page.</p></div></section>
+  <section class="study-metrics stats-grid">
+    <div class="stat-card"><span class="stat-icon">📚</span><b id="bankCount">—</b><span>Available questions</span></div>
+    <div class="stat-card"><span class="stat-icon">🔖</span><b id="savedCount">0</b><span>Bookmarked</span></div>
+    <div class="stat-card"><span class="stat-icon">🎯</span><b id="mistakeCount">0</b><span>To revise</span></div>
+    <div class="stat-card"><span class="stat-icon">✅</span><b id="masteredCount">0</b><span>Correct in practice</span></div>
+  </section>
+  <div id="studyNotice" class="status-msg info" role="status">Loading your study materials…</div>
+  <div class="study-service-heading"><div><span class="eyebrow">EXPLORE YOUR TOOLS</span><h2>What would you like to study?</h2></div></div>
+  <section class="study-service-grid" aria-label="Study services">
+    <button class="study-service-card service-ai" type="button" data-open-study="ai"><span class="study-service-icon">🤖</span><span class="study-service-copy"><strong>AI Tutor</strong><small>Ask questions and learn with an AI study assistant.</small><em>Ask the tutor →</em></span></button>
+    <button class="study-service-card service-practice" type="button" data-open-study="topic"><span class="study-service-icon">🎯</span><span class="study-service-copy"><strong>Topic Practice</strong><small>Choose a subject and practise questions by topic.</small><em>Open service →</em></span></button>
+    <button class="study-service-card service-syllabus" type="button" data-open-study="syllabus"><span class="study-service-icon">📘</span><span class="study-service-copy"><strong>JAMB Syllabus Guide</strong><small>Browse subjects, topics and learning objectives.</small><em>Explore syllabus →</em></span></button>
+    <button class="study-service-card service-course" type="button" data-open-study="course"><span class="study-service-icon">🎓</span><span class="study-service-copy"><strong>Course & Subject Guide</strong><small>Find commonly used UTME subject combinations.</small><em>Find a course →</em></span></button>
+    <button class="study-service-card service-literature" type="button" data-open-study="literature"><span class="study-service-icon">📖</span><span class="study-service-copy"><strong>Literature Guide</strong><small>Access the Literature-in-English study area.</small><em>Open literature →</em></span></button>
+    <button class="study-service-card service-bookmarks" type="button" data-open-study="bookmarks"><span class="study-service-icon">🔖</span><span class="study-service-copy"><strong>Bookmarked Questions</strong><small>Return to questions you have saved.</small><em>View bookmarks →</em></span></button>
+    <button class="study-service-card service-mistakes" type="button" data-open-study="mistakes"><span class="study-service-icon">🧠</span><span class="study-service-copy"><strong>Mistake Notebook</strong><small>Retry questions you previously answered incorrectly.</small><em>Revise mistakes →</em></span></button>
+    <button class="study-service-card service-flashcards" type="button" data-open-study="flashcards"><span class="study-service-icon">🗂️</span><span class="study-service-copy"><strong>Quick Revision Flashcards</strong><small>Test your recall and reveal answers from the question bank.</small><em>Start revision →</em></span></button>
+    <button class="study-service-card service-daily" type="button" data-open-study="daily"><span class="study-service-icon">⚡</span><span class="study-service-copy"><strong>Daily Challenge</strong><small>Take a quick five-question daily challenge.</small><em>Start challenge →</em></span></button>
+    <button class="study-service-card service-offline" type="button" data-open-study="offline"><span class="study-service-icon">📥</span><span class="study-service-copy"><strong>Offline Study</strong><small>Save study guides and notes for offline access.</small><em>Offline options →</em></span></button>
+  </section>
+</section>
+
+<section class="study-service-view" id="studyTopicView" data-study-view="topic" hidden>
+  <div class="study-view-heading"><button type="button" class="btn ghost study-back" data-study-home>← All study services</button><div><span class="eyebrow">LEARN & PRACTISE</span><h1>Topic Practice</h1><p class="muted">Select a subject and topic to practise questions from the published question bank.</p></div></div>
+  <section class="card study-panel"><div class="setup-grid"><div class="field"><label for="subjectFilter">Subject</label><select id="subjectFilter"><option value="">All subjects</option></select></div><div class="field"><label for="topicFilter">Topic</label><select id="topicFilter"><option value="">All topics</option></select></div></div><div class="study-actions"><button id="startTopic" class="btn primary">Practise this topic</button></div><p class="tiny muted">Topic choices appear when an administrator has assigned topics to published questions.</p></section>
+  <section class="card study-panel" id="practicePanel" hidden><div class="section-heading"><div><span class="eyebrow" id="practiceEyebrow">TOPIC PRACTICE</span><h2 id="practiceTitle">Practice questions</h2></div><span class="pill" id="questionPosition">0 / 0</span></div><div class="study-question" id="studyQuestion"></div><div id="studyOptions" class="study-options"></div><div id="studyFeedback" class="study-feedback" hidden></div><div class="study-actions"><button id="studyBookmark" class="btn ghost">☆ Bookmark</button><span class="study-spacer"></span><button id="studyNext" class="btn primary" disabled>Next question</button></div></section>
+</section>
+
+<section class="study-service-view" id="studySyllabusView" data-study-view="syllabus" hidden>
+ <div class="study-view-heading"><button type="button" class="btn ghost study-back" data-study-home>← All study services</button><div><span class="eyebrow">JAMB SYLLABUS GUIDE</span><h1>Subjects & Topic Breakdown</h1><p class="muted">Browse topic outlines and learning objectives. Compare with the latest official syllabus for your exam year.</p></div></div>
+ <section class="card study-panel"><div class="setup-grid"><div class="field"><label for="syllabusSubject">Subject</label><select id="syllabusSubject"></select></div><div class="field"><label for="syllabusSearch">Find a topic</label><input id="syllabusSearch" type="search" placeholder="Search topic or objective"></div></div><p class="muted">Open the official JAMB syllabus for the selected subject to view the complete current topics, objectives and recommended texts.</p><p><a id="officialSyllabusLink" class="btn secondary" href="https://ibass.jamb.gov.ng/" target="_blank" rel="noopener">Open official JAMB IBASS syllabus ↗</a></p><div id="syllabusTopics" class="syllabus-topic-grid"></div><article id="topicNotes" class="topic-notes" hidden></article></section>
+</section>
+
+<section class="study-service-view" id="studyAiView" data-study-view="ai" hidden>
+ <div class="study-view-heading"><button type="button" class="btn ghost study-back" data-study-home>← All study services</button><div><span class="eyebrow">OPENAI-POWERED LEARNING</span><h1>AI Tutor</h1><p class="muted">Ask for explanations, examples, revision help or practice questions.</p></div></div>
+ <section class="card study-panel" id="aiTutor"><div class="setup-grid"><div class="field"><label for="tutorSubject">Subject</label><select id="tutorSubject"><option>General JAMB preparation</option><option>Use of English</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>Agricultural Science</option><option>Economics</option><option>Government</option><option>Commerce</option><option>Literature in English</option><option>Geography</option><option>History</option><option>Computer Studies</option><option>Other</option></select></div></div><div id="tutorConversation" class="topic-notes" aria-live="polite"></div><div class="field"><label for="tutorQuestion">Your question</label><textarea id="tutorQuestion" rows="4" placeholder="Ask your tutor…"></textarea></div><div class="study-actions"><button id="askTutor" class="btn primary" type="button">Ask AI Tutor</button><span id="tutorStatus" class="tiny muted" role="status"></span></div></section>
+</section>
+
+<section class="study-service-view" id="studyCourseView" data-study-view="course" hidden>
+ <div class="study-view-heading"><button type="button" class="btn ghost study-back" data-study-home>← All study services</button><div><span class="eyebrow">COURSE & SUBJECT COMBINATIONS</span><h1>Find Your JAMB Subjects</h1><p class="muted">Search for a course to see a commonly used UTME combination. Confirm exact requirements in the current JAMB IBASS/Brochure.</p></div></div>
+ <section class="card study-panel"><div class="field"><label for="courseSearch">Search course</label><input id="courseSearch" type="search" placeholder="e.g. Medicine, Law, Computer Science"></div><div id="courseResults" class="course-guide-list"></div></section>
+</section>
+
+<section class="study-service-view" id="studyLiteratureView" data-study-view="literature" hidden>
+ <div class="study-view-heading"><button type="button" class="btn ghost study-back" data-study-home>← All study services</button><div><span class="eyebrow">USE OF ENGLISH · LITERATURE</span><h1>Literature Guide</h1><p class="muted">Prescribed texts and poems can change between examination years.</p></div></div>
+ <section class="card study-panel"><div class="literature-empty"><strong>Current prescribed text list not yet supplied</strong><span>Upload or add the official JAMB Literature-in-English list for your examination year. The study centre can then organise prose texts by chapter and poems by speaker, themes, imagery, tone and practice questions.</span></div></section>
+</section>
+
+<section class="study-service-view" id="studyBookmarksView" data-study-view="bookmarks" hidden>
+ <div class="study-view-heading"><button type="button" class="btn ghost study-back" data-study-home>← All study services</button><div><span class="eyebrow">YOUR PERSONAL LIBRARY</span><h1>Bookmarked Questions</h1><p class="muted">Questions you have saved for another look.</p></div></div>
+ <section class="card study-panel"><div id="bookmarkList" class="study-list"><div class="empty">Your saved questions will appear here.</div></div><button id="showBookmarks" class="btn primary study-hidden-action" type="button">Practise bookmarked questions</button></section>
+</section>
+
+<section class="study-service-view" id="studyMistakesView" data-study-view="mistakes" hidden>
+ <div class="study-view-heading"><button type="button" class="btn ghost study-back" data-study-home>← All study services</button><div><span class="eyebrow">SMART REVISION</span><h1>Mistake Notebook</h1><p class="muted">Review and retry questions you previously answered incorrectly.</p></div></div>
+ <section class="card study-panel"><div id="mistakeList" class="study-list"><div class="empty">Questions you answer incorrectly will appear here.</div></div><button id="showMistakes" class="btn primary study-hidden-action" type="button">Revise all mistakes</button></section>
+</section>
+
+<section class="study-service-view" id="studyFlashcardsView" data-study-view="flashcards" hidden>
+ <div class="study-view-heading"><button type="button" class="btn ghost study-back" data-study-home>← All study services</button><div><span class="eyebrow">QUICK REVISION</span><h1>Flashcards</h1><p class="muted">Think of the answer, then reveal the correct option and explanation.</p></div></div>
+ <section class="card study-panel"><div id="flashcard" class="flashcard"><div class="empty">Load your study questions to create flashcards.</div></div><div class="study-actions"><button id="prevCard" class="btn ghost" disabled>Previous</button><button id="flipCard" class="btn primary" disabled>Reveal answer</button><button id="nextCard" class="btn ghost" disabled>Next</button></div></section>
+</section>
+
+<section class="study-service-view" id="studyDailyView" data-study-view="daily" hidden>
+ <div class="study-view-heading"><button type="button" class="btn ghost study-back" data-study-home>← All study services</button><div><span class="eyebrow">BUILD A DAILY HABIT</span><h1>Daily 5-question Challenge</h1><p class="muted">A short mixed-question practice session to keep your preparation moving.</p></div></div>
+ <section class="card study-panel"><p>Ready for today's challenge?</p><button id="dailyChallenge" class="btn primary" type="button">Start daily challenge</button></section>
+</section>
+
+<section class="study-service-view" id="studyOfflineView" data-study-view="offline" hidden>
+ <div class="study-view-heading"><button type="button" class="btn ghost study-back" data-study-home>← All study services</button><div><span class="eyebrow">STUDY ANYWHERE</span><h1>Offline Study</h1><p class="muted">Save the study guide and topic notes on this device.</p></div></div>
+ <section class="card study-panel"><div class="section-heading"><h2>Offline availability</h2><span class="pill" id="offlineStatus">Checking…</span></div><p class="muted tiny">Open the app online once so its latest files can be cached. Your published question bank still needs an internet connection unless its questions have already been loaded and cached in this session.</p><div class="study-actions"><button id="cacheStudy" class="btn secondary">Save study guide for offline use</button><span id="offlineMessage" class="tiny muted" role="status"></span></div></section>
+</section>
+</main>
+<footer class="site-footer">© 2026 De-Blaise Technologies. All rights reserved.</footer>
+<script type="module" src="js/study.js"></script><script src="js/pwa.js"></script>
+</body></html>

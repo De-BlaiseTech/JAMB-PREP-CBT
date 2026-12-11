@@ -1,12 +1,63 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#246b35"><link rel="stylesheet" href="css/main.css"><title>Dashboard | JAMB Prep CBT</title><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="JAMB Prep CBT"></head><body>
-<header class="app-header"><div class="brand">🎓 <span>JAMB PREP CBT</span></div><div class="header-actions"><span id="mode" class="pill ">Secure Practice</span><button id="logout" class="btn ghost" type="button">Sign Out</button></div></header>
-<main class="container dashboard">
-<section class="dashboard-welcome"><div><span class="eyebrow">STUDENT DASHBOARD</span><h1>Welcome, <span id="userName">Student</span> 👋</h1><p class="muted">Practice smarter, learn from every answer and track your progress.</p></div><a class="btn primary start-btn" href="setup.html">Start New Mock <span>→</span></a></section>
-<section class="quick-card"><div class="quick-icon">⚡</div><div class="quick-copy"><h2>Ready for your next practice?</h2><p>60 questions • 4 subjects • 30 minutes • instant grading and detailed explanations.</p></div><a class="btn primary" href="setup.html">Start Practice</a></section>
-<section class="card" style="margin:18px 0;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap"><div><span class="eyebrow">PRACTICE SUBSCRIPTION</span><h2 style="margin:5px 0"><span id="creditBalance">—</span> Credits</h2><p id="creditStatus" class="muted">Loading your practice balance…</p></div><a class="btn primary" href="setup.html">Get Credits</a></section><section class="stats-grid dashboard-stats"><div class="stat-card"><span class="stat-icon">📝</span><b id="tests">0</b><span>Tests completed</span></div><div class="stat-card"><span class="stat-icon">🏆</span><b id="best">0%</b><span>Best score</span></div><div class="stat-card"><span class="stat-icon">📅</span><b id="recent">0</b><span>Last 7 days</span></div><div class="stat-card"><span class="stat-icon">📈</span><b id="avg">0%</b><span>Average score</span></div></section>
-<section class="dashboard-columns">
-<div class="card section-card"><div class="section-heading"><div><span class="eyebrow">PROGRESS</span><h2>Subject Performance</h2></div><span class="pill">Keep improving</span></div><div id="subjects"><div class="empty">Complete a test to see your performance.</div></div></div>
-<div class="card section-card"><div class="section-heading"><div><span class="eyebrow">HISTORY</span><h2>Recent Results</h2></div><a class="text-link" href="setup.html">New test →</a></div><div id="history" class="empty">No completed tests yet.</div></div>
-</section>
-<section class="dashboard-help"><div><b>Student practice</b><p>Questions come from the secure practice bank, and your results are graded and stored in your student account.</p></div><span class="pill">Fast &amp; reliable</span></section>
-</main><div id="toast" class="toast"></div><script src="js/dashboard.js?v=17free100"></script><footer class="site-footer">© 2026 De-Blaise Technologies. All rights reserved.</footer><script src="js/pwa.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="JAMB Prep CBT">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="css/main.css">
+<title>Student Dashboard | JAMB Prep CBT</title>
+</head>
+<body class="jamb-dashboard-page">
+<header class="jamb-topbar">
+  <a class="jamb-brand" href="dashboard.html"><span class="jamb-brand-mark">🎓</span><span>JAMB PREP <small>YOUR SUCCESS STARTS HERE</small></span></a>
+  <div class="jamb-top-actions"><span id="mode" class="jamb-mode">STUDENT</span><button id="logout" class="jamb-icon-btn" type="button" aria-label="Sign out">↗</button></div>
+</header>
+<main class="container jamb-dashboard">
+  <section class="jamb-greeting">
+    <div><div class="jamb-eyebrow">STUDENT DASHBOARD</div><h1>Good morning, <span id="userName">Student</span>!</h1><p>Your journey to your dream university starts here.</p></div>
+    <a class="jamb-primary-btn" href="setup.html">Start CBT Practice <span>→</span></a>
+  </section>
+
+  <section class="jamb-feature-grid" aria-label="Learning features">
+    <a class="jamb-feature feature-study" href="study.html"><span class="jamb-feature-icon">▤</span><strong>Study Centre</strong><span>Learn by topic</span><i>Explore topics →</i></a>
+    <a class="jamb-feature feature-cbt" href="setup.html"><span class="jamb-feature-icon">▣</span><strong>CBT Practice</strong><span>Test your knowledge</span><i>Start a mock →</i></a>
+    <a class="jamb-feature feature-ai" href="study.html#ai" aria-label="Open AI Tutor"><span class="jamb-feature-icon">✳</span><strong>AI Tutor</strong><span>Learn with AI</span><i>Ask a question →</i></a>
+    <a class="jamb-feature feature-revision" href="study.html#mistakes"><span class="jamb-feature-icon">▧</span><strong>My Revision</strong><span>Review difficult topics</span><i>Review mistakes →</i></a>
+  </section>
+
+  <section class="jamb-progress-section">
+    <div class="jamb-section-title"><div><div class="jamb-eyebrow">YOUR CONSISTENCY</div><h2>My Learning Progress</h2></div><span class="jamb-target-chip">Weekly target</span></div>
+    <div class="jamb-progress-meta"><span>Study days this week</span><strong><span id="studyDays">0</span> of 7 days</strong></div>
+    <div class="jamb-progress-track"><span id="weeklyProgress" style="width:0%"></span></div>
+    <p class="jamb-progress-note" id="progressNote">Start studying today to build your weekly streak.</p>
+  </section>
+
+  <section class="jamb-subject-section">
+    <div class="jamb-section-title"><div><div class="jamb-eyebrow">YOUR JAMB COMBINATION</div><h2>My Subjects</h2></div><a href="setup.html" class="jamb-subject-link">Edit in practice setup ↗</a></div>
+    <div class="jamb-subject-grid" id="dashboardSubjects">
+      <a href="setup.html" class="jamb-subject"><span>E</span><b>English Language</b></a>
+      <a href="setup.html" class="jamb-subject"><span>M</span><b>Mathematics</b></a>
+      <a href="setup.html" class="jamb-subject"><span>B</span><b>Biology</b></a>
+      <a href="setup.html" class="jamb-subject"><span>C</span><b>Chemistry</b></a>
+    </div>
+  </section>
+
+  <section class="jamb-overview-grid">
+    <div class="jamb-overview-card"><div class="jamb-section-title"><div><div class="jamb-eyebrow">EXAM READINESS</div><h2>My Performance</h2></div><a href="result.html" class="jamb-subject-link">Results ↗</a></div>
+      <div class="jamb-stat-row"><div><span>Tests completed</span><strong id="tests">0</strong></div><div><span>Best score</span><strong id="best">0%</strong></div><div><span>Average score</span><strong id="avg">0%</strong></div></div>
+      <div class="jamb-subject-performance" id="subjects"><p class="muted">Complete a test to see your subject performance.</p></div>
+    </div>
+    <div class="jamb-overview-card"><div class="jamb-section-title"><div><div class="jamb-eyebrow">KEEP MOVING FORWARD</div><h2>Recent Results</h2></div><a href="setup.html" class="jamb-subject-link">New test ↗</a></div>
+      <div id="history" class="jamb-history-empty">No completed tests yet. Your results will appear here.</div>
+      <div class="jamb-credit-strip"><div><span>Practice credits</span><strong><b id="creditBalance">—</b> credits</strong><small id="creditStatus">Loading your practice balance…</small></div><a href="setup.html">Get credits →</a></div>
+    </div>
+  </section>
+  <section class="jamb-bottom-nav" aria-label="Main navigation">
+    <a class="active" href="dashboard.html"><span>⌂</span>Home</a>
+    <a href="study.html"><span>▤</span>Study</a>
+    <a href="result.html"><span>▥</span>Progress</a>
+    <a href="account.html" id="accountLink"><span>♙</span>Account</a>
+  </section>
+</main>
+<div id="toast" class="toast"></div>
+<script src="js/dashboard.js?v=18redesign"></script><script src="js/pwa.js"></script>
+</body></html>

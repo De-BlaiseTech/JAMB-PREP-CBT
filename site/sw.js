@@ -1,10 +1,18 @@
-const CACHE_NAME = 'jamb-prep-cbt-v16-admin-dashboard';
+const CACHE_NAME = 'jamb-prep-cbt-v21-study-cards';
 const APP_SHELL = [
   './',
   './index.html',
+  './dashboard.html',
+  './account.html',
+  './study.html',
+  './js/study.js',
+  './js/study-content.js',
+  './css/main.css',
   './manifest.json',
   './css/main.css',
-  './js/pwa.js'
+  './js/pwa.js',
+  './js/dashboard.js',
+  './js/account.js'
 ];
 
 self.addEventListener('install', event => {

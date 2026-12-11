@@ -4,6 +4,7 @@
 // The public /api/<name> URLs are preserved by vercel.json rewrites.
 const routes = Object.freeze({
   'admin': require('./_handlers/admin'),
+  'ai-tutor': require('./_handlers/ai-tutor'),
   'config-check': require('./_handlers/config-check'),
   'forgot-password': require('./_handlers/forgot-password'),
   'mock-access': require('./_handlers/mock-access'),

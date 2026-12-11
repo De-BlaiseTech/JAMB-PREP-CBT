@@ -204,3 +204,15 @@ export async function loadResults() {
   );
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }
+
+
+// Study Centre: load only published questions available to signed-in students.
+export async function loadStudyQuestions() {
+  const u = await currentUser();
+  if (!u) throw new Error("Please sign in to use the Study Centre.");
+  const snap = await getDocs(query(
+    collection(db, "questions"),
+    where("active", "==", true)
+  ));
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
