@@ -9,7 +9,7 @@ let activeTopic = null;
 
 const esc = v => String(v ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const storageKey = () => `jambStudy_${uid}`;
-function saveState() { localStorage.setItem(storageKey(), JSON.stringify(state)); renderLists(); renderMetrics(); }
+function saveState() { try { localStorage.setItem(storageKey(), JSON.stringify(state)); } catch (_) {} renderLists(); renderMetrics(); }
 function notice(text, type='info') { $('studyNotice').textContent = text; $('studyNotice').className = `status-msg ${type}`; }
 function shuffle(a) { const x=[...a]; for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];} return x; }
 function unique(a) { return [...new Set(a.filter(Boolean).map(x=>String(x).trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y)); }
@@ -159,25 +159,30 @@ const studyViews = {
   mistakes: 'studyMistakesView', flashcards: 'studyFlashcardsView',
   daily: 'studyDailyView', offline: 'studyOfflineView'
 };
-function openStudyView(name) {
+function renderStudyView(name) {
   const target=studyViews[name];
-  if(!target)return;
-  $('studyHomeView').hidden=true;
+  $('studyHomeView').hidden=!!target;
   document.querySelectorAll('[data-study-view]').forEach(el=>el.hidden=true);
-  $(target).hidden=false;
-  history.replaceState(null,'',`#${name}`);
-  window.scrollTo({top:0,behavior:'smooth'});
+  if(target) $(target).hidden=false;
+  window.scrollTo({top:0,behavior:'auto'});
 }
-function showStudyHome() {
-  document.querySelectorAll('[data-study-view]').forEach(el=>el.hidden=true);
-  $('studyHomeView').hidden=false;
-  history.replaceState(null,'',location.pathname);
-  window.scrollTo({top:0,behavior:'smooth'});
+function openStudyView(name, addHistory=true) {
+  if(!studyViews[name]) return;
+  renderStudyView(name);
+  if(addHistory) history.pushState({studyView:name},'',`#${name}`);
+}
+function showStudyHome(addHistory=true) {
+  renderStudyView('');
+  if(addHistory) history.pushState({studyView:'home'},'',location.pathname);
 }
 document.querySelectorAll('[data-open-study]').forEach(b=>b.addEventListener('click',()=>openStudyView(b.dataset.openStudy)));
-document.querySelectorAll('[data-study-home]').forEach(b=>b.addEventListener('click',showStudyHome));
-const initialStudyView=location.hash.replace('#','');
-if(studyViews[initialStudyView])openStudyView(initialStudyView);
+document.querySelectorAll('[data-study-home]').forEach(b=>b.addEventListener('click',()=>showStudyHome()));
+window.addEventListener('popstate',()=>{
+  const name=location.hash.slice(1);
+  renderStudyView(studyViews[name]?name:'');
+});
+const initialStudyView=location.hash.slice(1);
+renderStudyView(studyViews[initialStudyView]?initialStudyView:'');
 
 $('subjectFilter').addEventListener('change',renderTopics);
 $('syllabusSubject').addEventListener('change',renderSyllabusTopics);
@@ -220,15 +225,52 @@ $('prevCard').addEventListener('click',()=>{cardIndex=Math.max(0,cardIndex-1);ca
 $('nextCard').addEventListener('click',()=>{cardIndex=Math.min(cardItems.length-1,cardIndex+1);cardRevealed=false;renderFlashcard()});
 $('studyLogout').addEventListener('click',async()=>{await logout();localStorage.removeItem('jambUser');location.replace('index.html')});
 
+// Render local study tools immediately. They must never wait for Firestore.
+renderSyllabusSubjects();
+renderCourseGuide();
+updateOfflineStatus();
+renderMetrics();
+renderLists();
+loadCards([]);
+
 (async()=>{
   try {
-    const user=await currentUser(); if(!user){location.replace('index.html');return;}
-    uid=user.uid; try{state={...state,...JSON.parse(localStorage.getItem(storageKey())||'{}')};}catch{}
-    allQuestions=await loadStudyQuestions();
-    renderSyllabusSubjects();renderCourseGuide();updateOfflineStatus();
+    const user=await currentUser();
+    if(!user){ location.replace('index.html'); return; }
+    uid=user.uid;
+    try {
+      const stored=JSON.parse(localStorage.getItem(storageKey())||'{}');
+      state={...state,...stored};
+      for (const key of ['bookmarks','mistakes','correct','activityDays','topicBookmarks']) {
+        if(!Array.isArray(state[key])) state[key]=[];
+      }
+    } catch (_) {}
+    renderMetrics();
+    renderLists();
+    notice('Your study guides are ready. Loading practice questions…','info');
+
+    // Do not leave the whole page in a loading state if the question bank is slow.
+    let timedOut=false;
+    let timeoutId;
+    const timeout=new Promise(resolve=>{ timeoutId=setTimeout(()=>{timedOut=true;resolve(null);},10000); });
+    const questionLoad=loadStudyQuestions();
+    const first=await Promise.race([questionLoad,timeout]);
+    if(first===null && timedOut){
+      notice('Your study guides are ready. The question bank is taking longer than usual; practice questions will appear when loading finishes.','info');
+      questionLoad.then(items=>{
+        allQuestions=Array.isArray(items)?items:[];
+        renderFilters();renderMetrics();renderLists();loadCards(allQuestions);
+        notice(allQuestions.length?`${allQuestions.length.toLocaleString()} published questions are ready.`:'No active published questions were found. Ask your administrator to publish questions.','success');
+      }).catch(error=>notice(error.message||'Practice questions could not be loaded. Your study guides are still available.','error'));
+      return;
+    }
+    clearTimeout(timeoutId);
+    allQuestions=Array.isArray(first)?first:[];
     renderFilters();renderMetrics();renderLists();loadCards(allQuestions);
-    notice(allQuestions.length?`Ready to study. ${allQuestions.length} published questions are available.`:'Your question bank is empty. Ask your administrator to publish questions with subjects and topics.','success');
-  } catch(e) { notice(e.message||'Unable to load the Study Centre. Check your connection and try again.','error'); }
+    notice(allQuestions.length?`${allQuestions.length.toLocaleString()} published questions are ready.`:'No active published questions were found. Ask your administrator to publish questions.','success');
+  } catch(e) {
+    notice((e && e.message ? e.message : 'Unable to load practice questions. Your syllabus and course guides remain available.') ,'error');
+  }
 })();
 
 const OFFICIAL_JAMB_SUBJECTS = ["Use of English","Agricultural Science","Arabic","Art","Biology","Chemistry","Christian Religious Studies","Commerce","Computer Studies","Economics","French","Geography","Government","Hausa","History","Home Economics","Igbo","Islamic Religious Studies","Literature in English","Mathematics","Music","Physical and Health Education","Physics","Principles of Accounts","Yoruba"];

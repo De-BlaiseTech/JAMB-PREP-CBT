@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jamb-prep-cbt-v21-study-cards';
+const CACHE_NAME = 'jamb-prep-cbt-v22-study-performance';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,7 +9,6 @@ const APP_SHELL = [
   './js/study-content.js',
   './css/main.css',
   './manifest.json',
-  './css/main.css',
   './js/pwa.js',
   './js/dashboard.js',
   './js/account.js'
