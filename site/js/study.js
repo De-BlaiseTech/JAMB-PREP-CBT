@@ -1,6 +1,8 @@
 import { loadStudyQuestions, currentUser, logout } from './firebase-bridge.js';
 import { CURRICULUM, COURSE_GUIDE } from './study-content.js';
 
+const OFFICIAL_JAMB_SUBJECTS = ["Use of English","Agricultural Science","Arabic","Art","Biology","Chemistry","Christian Religious Studies","Commerce","Computer Studies","Economics","French","Geography","Government","Hausa","History","Home Economics","Igbo","Islamic Religious Studies","Literature in English","Mathematics","Music","Physical and Health Education","Physics","Principles of Accounts","Yoruba"];
+
 const $ = id => document.getElementById(id);
 let allQuestions = [], session = [], index = 0, selected = null, revealed = false;
 let cardItems = [], cardIndex = 0, cardRevealed = false, activeMode = 'topic';
@@ -197,7 +199,7 @@ $('cacheStudy').addEventListener('click',async()=>{
  try{
   if(!('serviceWorker'in navigator)||!('caches'in window))throw new Error('Offline caching is not supported in this browser.');
   const reg=await navigator.serviceWorker.ready;
-  const cache=await caches.open('jamb-prep-cbt-study-content-v20');
+  const cache=await caches.open('jamb-prep-cbt-v23-study-fast');
   const urls=['./study.html','./css/main.css','./js/study.js','./js/study-content.js','./manifest.json'];
   await cache.addAll(urls);
   $('offlineMessage').textContent='Study Centre pages and notes saved on this device.';
@@ -273,7 +275,6 @@ loadCards([]);
   }
 })();
 
-const OFFICIAL_JAMB_SUBJECTS = ["Use of English","Agricultural Science","Arabic","Art","Biology","Chemistry","Christian Religious Studies","Commerce","Computer Studies","Economics","French","Geography","Government","Hausa","History","Home Economics","Igbo","Islamic Religious Studies","Literature in English","Mathematics","Music","Physical and Health Education","Physics","Principles of Accounts","Yoruba"];
 const syllabusSelect = document.getElementById('syllabusSubject');
 if (syllabusSelect) {
   const current = syllabusSelect.value;
