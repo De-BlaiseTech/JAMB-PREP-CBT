@@ -84,5 +84,45 @@
 </section>
 </main>
 <footer class="site-footer">© 2026 De-Blaise Technologies. All rights reserved.</footer>
-<script type="module" src="js/study.js?v=23"></script><script src="js/pwa.js"></script>
+<script>
+/* Keep Study Centre navigation independent from Firebase and question-bank startup. */
+(() => {
+  const views = {
+    topic:'studyTopicView', syllabus:'studySyllabusView', ai:'studyAiView',
+    course:'studyCourseView', literature:'studyLiteratureView',
+    bookmarks:'studyBookmarksView', mistakes:'studyMistakesView',
+    flashcards:'studyFlashcardsView', daily:'studyDailyView', offline:'studyOfflineView'
+  };
+  const render = (name) => {
+    const valid = Object.prototype.hasOwnProperty.call(views, name);
+    const home = document.getElementById('studyHomeView');
+    if (home) home.hidden = valid;
+    document.querySelectorAll('[data-study-view]').forEach(el => { el.hidden = true; });
+    if (valid) {
+      const page = document.getElementById(views[name]);
+      if (page) page.hidden = false;
+    }
+    window.scrollTo(0, 0);
+  };
+  const navigate = (name, updateHistory = true) => {
+    const next = Object.prototype.hasOwnProperty.call(views, name) ? name : '';
+    render(next);
+    if (updateHistory) {
+      const url = next ? `${location.pathname}${location.search}#${next}` : `${location.pathname}${location.search}`;
+      history.pushState({ studyView: next || 'home' }, '', url);
+    }
+  };
+  document.addEventListener('click', event => {
+    const open = event.target.closest('[data-open-study]');
+    if (open) { event.preventDefault(); navigate(open.dataset.openStudy); return; }
+    const back = event.target.closest('[data-study-home]');
+    if (back) { event.preventDefault(); navigate(''); }
+  });
+  const sync = () => render(location.hash.slice(1));
+  window.addEventListener('popstate', sync);
+  window.addEventListener('hashchange', sync);
+  render(location.hash.slice(1));
+})();
+</script>
+<script type="module" src="js/study.js?v=24"></script><script src="js/pwa.js"></script>
 </body></html>

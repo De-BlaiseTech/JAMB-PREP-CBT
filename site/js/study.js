@@ -155,37 +155,6 @@ function updateOfflineStatus() {
 }
 
 
-const studyViews = {
-  topic: 'studyTopicView', syllabus: 'studySyllabusView', ai: 'studyAiView', course: 'studyCourseView',
-  literature: 'studyLiteratureView', bookmarks: 'studyBookmarksView',
-  mistakes: 'studyMistakesView', flashcards: 'studyFlashcardsView',
-  daily: 'studyDailyView', offline: 'studyOfflineView'
-};
-function renderStudyView(name) {
-  const target=studyViews[name];
-  $('studyHomeView').hidden=!!target;
-  document.querySelectorAll('[data-study-view]').forEach(el=>el.hidden=true);
-  if(target) $(target).hidden=false;
-  window.scrollTo({top:0,behavior:'auto'});
-}
-function openStudyView(name, addHistory=true) {
-  if(!studyViews[name]) return;
-  renderStudyView(name);
-  if(addHistory) history.pushState({studyView:name},'',`#${name}`);
-}
-function showStudyHome(addHistory=true) {
-  renderStudyView('');
-  if(addHistory) history.pushState({studyView:'home'},'',location.pathname);
-}
-document.querySelectorAll('[data-open-study]').forEach(b=>b.addEventListener('click',()=>openStudyView(b.dataset.openStudy)));
-document.querySelectorAll('[data-study-home]').forEach(b=>b.addEventListener('click',()=>showStudyHome()));
-window.addEventListener('popstate',()=>{
-  const name=location.hash.slice(1);
-  renderStudyView(studyViews[name]?name:'');
-});
-const initialStudyView=location.hash.slice(1);
-renderStudyView(studyViews[initialStudyView]?initialStudyView:'');
-
 $('subjectFilter').addEventListener('change',renderTopics);
 $('syllabusSubject').addEventListener('change',renderSyllabusTopics);
 $('syllabusSearch').addEventListener('input',renderSyllabusTopics);
@@ -199,7 +168,7 @@ $('cacheStudy').addEventListener('click',async()=>{
  try{
   if(!('serviceWorker'in navigator)||!('caches'in window))throw new Error('Offline caching is not supported in this browser.');
   const reg=await navigator.serviceWorker.ready;
-  const cache=await caches.open('jamb-prep-cbt-v23-study-fast');
+  const cache=await caches.open('jamb-prep-cbt-v24-study-navigation');
   const urls=['./study.html','./css/main.css','./js/study.js','./js/study-content.js','./manifest.json'];
   await cache.addAll(urls);
   $('offlineMessage').textContent='Study Centre pages and notes saved on this device.';

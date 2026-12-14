@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jamb-prep-cbt-v23-study-fast';
+const CACHE_NAME = 'jamb-prep-cbt-v24-study-navigation';
 const APP_SHELL = [
   './',
   './index.html',
