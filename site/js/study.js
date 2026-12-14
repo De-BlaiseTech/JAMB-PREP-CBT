@@ -283,17 +283,40 @@ const tutorConversation = document.getElementById('tutorConversation');
 const tutorSubject = document.getElementById('tutorSubject');
 const tutorQuestion = document.getElementById('tutorQuestion');
 const askTutor = document.getElementById('askTutor');
-if (askTutor) askTutor.addEventListener('click', async () => {
+const tutorWelcome = document.getElementById('tutorWelcome');
+const tutorStatus = document.getElementById('tutorStatus');
+const chatScroll = document.getElementById('geminiChatScroll');
+let tutorHasMessages = false;
+
+function tutorScrollToBottom(){ if(chatScroll) chatScroll.scrollTo({top:chatScroll.scrollHeight,behavior:'smooth'}); }
+function addTutorMessage(role, content){
+  const row=document.createElement('article'); row.className='gemini-message '+(role==='user'?'gemini-user-message':'gemini-ai-message');
+  const avatar=document.createElement('span'); avatar.className='gemini-avatar'; avatar.textContent=role==='user'?'You':'✦';
+  const body=document.createElement('div'); body.className='gemini-message-body';
+  const label=document.createElement('div'); label.className='gemini-message-label'; label.textContent=role==='user'?'You':'AI Tutor';
+  const text=document.createElement('div'); text.className='gemini-message-text'; text.textContent=content;
+  body.append(label,text); row.append(avatar,body); tutorConversation.append(row);
+  tutorHasMessages=true; if(tutorWelcome) tutorWelcome.hidden=true; tutorScrollToBottom(); return text;
+}
+async function sendTutorMessage(){
   const question=tutorQuestion.value.trim();
-  if(!question) { document.getElementById('tutorStatus').textContent='Enter a question first.'; return; }
-  askTutor.disabled=true; document.getElementById('tutorStatus').textContent='Thinking…';
-  const userLine=document.createElement('p'); userLine.innerHTML='<strong>You:</strong> '+esc(question); tutorConversation.append(userLine);
+  if(!question || askTutor.disabled) return;
+  addTutorMessage('user',question); tutorQuestion.value=''; tutorQuestion.style.height='auto';
+  askTutor.disabled=true; askTutor.classList.add('is-loading'); askTutor.textContent='…'; tutorStatus.textContent='Thinking';
+  const pending=addTutorMessage('assistant','Thinking…'); pending.classList.add('gemini-thinking');
   try {
     const response=await fetch('/api/ai-tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject:tutorSubject.value,question})});
     const data=await response.json();
-    if(!response.ok) throw new Error(data.error||'Tutor is temporarily unavailable.');
-    const answer=document.createElement('p'); answer.innerHTML='<strong>AI Tutor:</strong> '+esc(data.answer).replace(/\n/g,'<br>'); tutorConversation.append(answer);
-    tutorQuestion.value=''; document.getElementById('tutorStatus').textContent='';
-  } catch(e) { document.getElementById('tutorStatus').textContent=e.message; }
-  finally { askTutor.disabled=false; }
-});
+    if(!response.ok) throw new Error(data.error||'Tutor is temporarily unavailable. Please try again.');
+    pending.textContent=String(data.answer||'I could not generate an answer. Please try again.'); pending.classList.remove('gemini-thinking');
+  } catch(e) { pending.textContent=e.message||'Something went wrong. Please try again.'; pending.classList.remove('gemini-thinking'); pending.classList.add('gemini-error'); }
+  finally { askTutor.disabled=false; askTutor.classList.remove('is-loading'); askTutor.textContent='↑'; tutorStatus.textContent=''; tutorQuestion.focus(); tutorScrollToBottom(); }
+}
+if(askTutor) askTutor.addEventListener('click',sendTutorMessage);
+if(tutorQuestion){
+  tutorQuestion.addEventListener('input',()=>{tutorQuestion.style.height='auto';tutorQuestion.style.height=Math.min(tutorQuestion.scrollHeight,150)+'px';});
+  tutorQuestion.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendTutorMessage();}});
+}
+document.querySelectorAll('[data-tutor-prompt]').forEach(button=>button.addEventListener('click',()=>{tutorQuestion.value=button.dataset.tutorPrompt||'';tutorQuestion.focus();tutorQuestion.dispatchEvent(new Event('input'));}));
+const newTutorChat=document.getElementById('tutorNewChat');
+if(newTutorChat) newTutorChat.addEventListener('click',()=>{tutorConversation.replaceChildren();tutorHasMessages=false;if(tutorWelcome)tutorWelcome.hidden=false;tutorStatus.textContent='';tutorQuestion.value='';tutorQuestion.focus();});
