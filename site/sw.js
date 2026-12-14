@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jamb-prep-cbt-v26-gemini-tutor-ui';
+const CACHE_NAME = 'jamb-prep-cbt-v27-direct-ai-answers';
 const APP_SHELL = [
   './',
   './index.html',
