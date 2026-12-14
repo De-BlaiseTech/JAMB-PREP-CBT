@@ -1,5 +1,9 @@
-import { loadStudyQuestions, currentUser, logout } from './firebase-bridge.js';
 import { CURRICULUM, COURSE_GUIDE } from './study-content.js';
+let firebaseBridge = null;
+async function getFirebaseBridge() {
+  if (!firebaseBridge) firebaseBridge = await import('./firebase-bridge.js');
+  return firebaseBridge;
+}
 
 const OFFICIAL_JAMB_SUBJECTS = ["Use of English","Agricultural Science","Arabic","Art","Biology","Chemistry","Christian Religious Studies","Commerce","Computer Studies","Economics","French","Geography","Government","Hausa","History","Home Economics","Igbo","Islamic Religious Studies","Literature in English","Mathematics","Music","Physical and Health Education","Physics","Principles of Accounts","Yoruba"];
 
@@ -143,6 +147,22 @@ function openTopicNote(topic,subject) {
   });
   $('topicNotes').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+function renderLiteratureGuide() {
+ const topics=CURRICULUM['Literature in English']||[];
+ $('literatureTopics').innerHTML=topics.length?topics.map((t,i)=>`
+  <button type="button" class="syllabus-topic" data-literature-index="${i}">
+   <span class="syllabus-topic-number">${String(i+1).padStart(2,'0')}</span>
+   <span><strong>${esc(t[0])}</strong><small>${esc(t[1])}</small></span>
+   <span class="syllabus-chevron">›</span>
+  </button>`).join(''):'<div class="empty">Literature study notes are being prepared.</div>';
+}
+function openLiteratureNote(topic) {
+ $('literatureNotes').hidden=false;
+ $('literatureNotes').innerHTML=`<span class="eyebrow">LITERATURE IN ENGLISH</span>
+  <h2>${esc(topic[0])}</h2><h3>Learning objectives</h3><p>${esc(topic[1])}</p>
+  <h3>Study notes</h3><p>${esc(topic[2])}</p><h3>Key points</h3><div class="formula-note">${esc(topic[3])}</div>`;
+ $('literatureNotes').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 function renderCourseGuide() {
  const term=$('courseSearch').value.trim().toLowerCase();
  const rows=COURSE_GUIDE.filter(x=>!term||x.course.toLowerCase().includes(term)||x.subjects.toLowerCase().includes(term));
@@ -164,11 +184,16 @@ $('syllabusTopics').addEventListener('click',e=>{
  if(topic)openTopicNote(topic,subject);
 });
 $('courseSearch').addEventListener('input',renderCourseGuide);
+$('literatureTopics').addEventListener('click',e=>{
+ const b=e.target.closest('[data-literature-index]'); if(!b)return;
+ const topic=(CURRICULUM['Literature in English']||[])[Number(b.dataset.literatureIndex)];
+ if(topic)openLiteratureNote(topic);
+});
 $('cacheStudy').addEventListener('click',async()=>{
  try{
   if(!('serviceWorker'in navigator)||!('caches'in window))throw new Error('Offline caching is not supported in this browser.');
   const reg=await navigator.serviceWorker.ready;
-  const cache=await caches.open('jamb-prep-cbt-v24-study-navigation');
+  const cache=await caches.open('jamb-prep-cbt-v25-study-materials');
   const urls=['./study.html','./css/main.css','./js/study.js','./js/study-content.js','./manifest.json'];
   await cache.addAll(urls);
   $('offlineMessage').textContent='Study Centre pages and notes saved on this device.';
@@ -194,10 +219,14 @@ $('mistakeList').addEventListener('click',e=>{const b=e.target.closest('[data-st
 $('flipCard').addEventListener('click',()=>{cardRevealed=!cardRevealed;renderFlashcard()});
 $('prevCard').addEventListener('click',()=>{cardIndex=Math.max(0,cardIndex-1);cardRevealed=false;renderFlashcard()});
 $('nextCard').addEventListener('click',()=>{cardIndex=Math.min(cardItems.length-1,cardIndex+1);cardRevealed=false;renderFlashcard()});
-$('studyLogout').addEventListener('click',async()=>{await logout();localStorage.removeItem('jambUser');location.replace('index.html')});
+$('studyLogout').addEventListener('click',async()=>{
+  try { const bridge=await getFirebaseBridge(); await bridge.logout(); } catch (_) {}
+  localStorage.removeItem('jambUser'); location.replace('index.html');
+});
 
 // Render local study tools immediately. They must never wait for Firestore.
 renderSyllabusSubjects();
+renderLiteratureGuide();
 renderCourseGuide();
 updateOfflineStatus();
 renderMetrics();
@@ -206,8 +235,12 @@ loadCards([]);
 
 (async()=>{
   try {
-    const user=await currentUser();
-    if(!user){ location.replace('index.html'); return; }
+    const bridge = await getFirebaseBridge();
+    const user = await bridge.currentUser();
+    if(!user){
+      notice('Sign in to sync your practice questions. Your local study guides remain available.','info');
+      return;
+    }
     uid=user.uid;
     try {
       const stored=JSON.parse(localStorage.getItem(storageKey())||'{}');
@@ -216,31 +249,27 @@ loadCards([]);
         if(!Array.isArray(state[key])) state[key]=[];
       }
     } catch (_) {}
-    renderMetrics();
-    renderLists();
+    renderMetrics(); renderLists();
     notice('Your study guides are ready. Loading practice questions…','info');
-
-    // Do not leave the whole page in a loading state if the question bank is slow.
-    let timedOut=false;
     let timeoutId;
-    const timeout=new Promise(resolve=>{ timeoutId=setTimeout(()=>{timedOut=true;resolve(null);},10000); });
-    const questionLoad=loadStudyQuestions();
+    const timeout=new Promise(resolve=>{ timeoutId=setTimeout(()=>resolve({timedOut:true}),12000); });
+    const questionLoad=bridge.loadStudyQuestions();
     const first=await Promise.race([questionLoad,timeout]);
-    if(first===null && timedOut){
-      notice('Your study guides are ready. The question bank is taking longer than usual; practice questions will appear when loading finishes.','info');
+    if(first && first.timedOut){
+      notice('Study guides are ready. The question bank is taking longer than usual; practice questions will appear when available.','info');
       questionLoad.then(items=>{
         allQuestions=Array.isArray(items)?items:[];
         renderFilters();renderMetrics();renderLists();loadCards(allQuestions);
-        notice(allQuestions.length?`${allQuestions.length.toLocaleString()} published questions are ready.`:'No active published questions were found. Ask your administrator to publish questions.','success');
-      }).catch(error=>notice(error.message||'Practice questions could not be loaded. Your study guides are still available.','error'));
+        notice(allQuestions.length?`${allQuestions.length.toLocaleString()} published questions are ready.`:'No active published questions were found. Your syllabus and course guides are still available.','info');
+      }).catch(error=>notice(error.message||'Practice questions could not be loaded. Your study guides remain available.','error'));
       return;
     }
     clearTimeout(timeoutId);
     allQuestions=Array.isArray(first)?first:[];
     renderFilters();renderMetrics();renderLists();loadCards(allQuestions);
-    notice(allQuestions.length?`${allQuestions.length.toLocaleString()} published questions are ready.`:'No active published questions were found. Ask your administrator to publish questions.','success');
+    notice(allQuestions.length?`${allQuestions.length.toLocaleString()} published questions are ready.`:'No active published questions were found. Your syllabus and course guides remain available.','info');
   } catch(e) {
-    notice((e && e.message ? e.message : 'Unable to load practice questions. Your syllabus and course guides remain available.') ,'error');
+    notice('Your study guides are available. Practice questions could not be connected: '+(e?.message||'Please try again later.'),'error');
   }
 })();
 
